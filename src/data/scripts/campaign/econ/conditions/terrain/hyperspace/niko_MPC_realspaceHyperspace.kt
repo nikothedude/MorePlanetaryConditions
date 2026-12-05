@@ -42,7 +42,29 @@ class niko_MPC_realspaceHyperspace: HyperspaceTerrainPlugin(), niko_MPC_saveList
         return isInClouds(test, r)
     }
 
+    @Transient
+    private var pausedAutomaton: MPC_pausedHyperspaceAutomaton? = null
+
     override fun advance(amount: Float) {
+        val realAutomaton = auto
+        if (realAutomaton != null && isPlayerInAnotherLocation()) {
+            val paused = pausedAutomaton ?: MPC_pausedHyperspaceAutomaton().also { pausedAutomaton = it }
+            auto = paused.pause(realAutomaton)
+        }
+        try {
+            advanceStorms(amount)
+        } finally {
+            auto = realAutomaton
+        }
+    }
+
+    private fun isPlayerInAnotherLocation(): Boolean {
+        val playerLocation = Global.getSector().playerFleet?.containingLocation ?: return false
+        val terrainLocation = entity?.containingLocation ?: return false
+        return playerLocation !== terrainLocation
+    }
+
+    private fun advanceStorms(amount: Float) {
         super.advance(amount)
 
         getAbyssPlugin().advance(amount)

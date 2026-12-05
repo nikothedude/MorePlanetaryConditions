@@ -224,7 +224,7 @@ class niko_MPC_derelictEscort: niko_MPC_baseNikoCondition() {
         for (fleet in containingLocation.fleets) {
             fleetMap[fleet] = null
         }
-        if (niko_MPC_settings.DERELICT_ESCORT_SIMULATE_FLEETS) {
+        if (niko_MPC_settings.DERELICT_ESCORT_SIMULATE_FLEETS && market.isInhabited()) {
             val routes = routeManager.getRoutesInLocation(containingLocation)
             for (route in routes) {
                 if (route.delay > 0) continue
